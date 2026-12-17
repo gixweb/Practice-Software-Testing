@@ -1,0 +1,58 @@
+Toolshop API — QA Automation Suite (Newman / Postman Collection Runner)
+Data da execução: 14/12/2026
+Comando: newman run postman/toolshop-api.postman_collection.json -e postman/toolshop-prod.postman_environment.json --reporters cli,json --reporter-json-export evidencias/postman/newman-report.json
+
+→ 01 [Positivo | CT-01] Buscar produtos por termo válido (Pliers)
+  GET https://api.practicesoftwaretesting.com/products/search?q=Pliers [200 OK, 2.52kB, 1171ms]
+  √  Status HTTP é 200 OK
+  √  Tempo de resposta individual abaixo de 3000ms
+  √  Retorna lista de produtos não vazia com dados obrigatórios
+
+→ 02 [Negativo | CT-01] Consultar produto por ID inexistente (404)
+  GET https://api.practicesoftwaretesting.com/products/01INEXISTENTE00000000000000 [404 Not Found, 352B, 874ms]
+  √  Status HTTP é 404 Not Found
+  √  Retorna mensagem de erro sem dados de produto
+
+→ 03 [Positivo | CT-03] Cadastrar novo cliente com dados válidos
+  POST https://api.practicesoftwaretesting.com/users/register [201 Created, 640B, 1126ms]
+  √  Status HTTP é 201 Created
+  √  Retorna dados do usuário cadastrado corretamente
+
+→ 04 [Positivo | CT-04] Autenticar cliente com credenciais válidas (JWT)
+  POST https://api.practicesoftwaretesting.com/users/login [200 OK, 730B, 1025ms]
+  √  Status HTTP é 200 OK
+  √  Retorna access_token JWT válido e metadados do token
+
+→ 05 [Positivo | CT-04] Consultar perfil autenticado (/users/me)
+  GET https://api.practicesoftwaretesting.com/users/me [200 OK, 634B, 863ms]
+  √  Status HTTP é 200 OK com Bearer Token
+  √  Perfil retornado corresponde ao usuário autenticado
+
+→ 06 [Negativo | CT-05] Autenticar com senha incorreta (401)
+  POST https://api.practicesoftwaretesting.com/users/login [401 Unauthorized, 341B, 1151ms]
+  √  Status HTTP é 401 Unauthorized
+  √  Rejeita acesso sem emitir access_token
+
+→ 07 [Positivo | CT-06] Criar carrinho de compras (/carts)
+  POST https://api.practicesoftwaretesting.com/carts [201 Created, 347B, 914ms]
+  √  Status HTTP é 201 Created
+  √  Retorna identificador válido do carrinho criado
+
+→ 08 [Positivo | CT-06] Adicionar produto ao carrinho e consultar itens
+  POST https://api.practicesoftwaretesting.com/carts/01m9vnq3hx32g2y6f3afa41qnw [200 OK, 400B, 951ms]
+  √  Status HTTP é 200 OK ao adicionar item ao carrinho
+  √  Retorna confirmação de inclusão no carrinho
+
+→ 09 [Positivo | CT-06] Consultar carrinho e validar quantidade do produto
+  GET https://api.practicesoftwaretesting.com/carts/01m9vnq3hx32g2y6f3afa41qnw [200 OK, 1.04kB, 879ms]
+  √  Status HTTP é 200 OK ao consultar carrinho
+  √  Carrinho contém o produto adicionado com quantidade 2
+
+RESUMO:
+- iterations: 1 executed / 0 failed
+- requests: 9 executed / 0 failed
+- prerequest-scripts: 1 executed / 0 failed
+- test-scripts: 9 executed / 0 failed
+- assertions: 19 executed / 0 failed
+- total run duration: 9.7s
+- average response time: 994ms [min: 863ms, max: 1171ms]

@@ -1,0 +1,452 @@
+{
+  "info": {
+    "_postman_id": "b8e2d3f1-9a4c-4d6b-8c22-665544332211",
+    "name": "Toolshop API — QA Automation Suite",
+    "description": "Suíte de testes automatizados de API (Etapa 4) para a plataforma Practice Software Testing (Toolshop). Cobre cenários positivos e negativos de Produtos, Cadastro/Autenticação JWT e Carrinho.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 [Positivo | CT-01] Buscar produtos por termo válido (Pliers)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Tempo de resposta individual abaixo de 3000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Retorna lista de produtos não vazia com dados obrigatórios', function () {",
+              "    pm.expect(json).to.have.property('data').that.is.an('array').and.not.empty;",
+              "    const inStockProduct = json.data.find(p => p.in_stock === true || p.in_stock === 1) || json.data[0];",
+              "    pm.expect(inStockProduct).to.have.all.keys('id', 'name', 'description', 'price', 'is_location_offer', 'is_rental', 'co2_rating', 'in_stock', 'is_eco_friendly', 'product_image', 'category', 'brand');",
+              "    pm.expect(inStockProduct.name.toLowerCase()).to.include('pliers');",
+              "    pm.environment.set('productId', inStockProduct.id);",
+              "    pm.environment.set('productPrice', String(inStockProduct.price));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/search?q=Pliers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "Pliers"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 [Negativo | CT-01] Consultar produto por ID inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Retorna mensagem de erro sem dados de produto', function () {",
+              "    pm.expect(json).to.have.property('message').that.is.a('string').and.not.empty;",
+              "    pm.expect(json).to.not.have.property('price');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/01INEXISTENTE00000000000000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "01INEXISTENTE00000000000000"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 [Positivo | CT-03] Cadastrar novo cliente com dados válidos",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const uniqueEmail = `qa.postman.${Date.now()}@example.com`;",
+              "pm.environment.set('userEmail', uniqueEmail);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Retorna dados do usuário cadastrado corretamente', function () {",
+              "    pm.expect(json).to.have.property('id').that.is.a('string').and.not.empty;",
+              "    pm.expect(json.email).to.eql(pm.environment.get('userEmail'));",
+              "    pm.expect(json.first_name).to.eql('Ana');",
+              "    pm.expect(json.last_name).to.eql('Silva');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Ana\",\n  \"last_name\": \"Silva\",\n  \"address\": {\n    \"street\": \"Av Paulista 100\",\n    \"city\": \"Sao Paulo\",\n    \"state\": \"SP\",\n    \"country\": \"BR\",\n    \"postal_code\": \"01310100\"\n  },\n  \"phone\": \"11999990000\",\n  \"dob\": \"1995-05-15\",\n  \"password\": \"{{userPassword}}\",\n  \"email\": \"{{userEmail}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "register"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 [Positivo | CT-04] Autenticar cliente com credenciais válidas (JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Retorna access_token JWT válido e metadados do token', function () {",
+              "    pm.expect(json).to.have.property('access_token').that.is.a('string').and.not.empty;",
+              "    pm.expect(json.token_type.toLowerCase()).to.eql('bearer');",
+              "    pm.expect(json.expires_in).to.be.a('number').and.above(0);",
+              "    pm.environment.set('accessToken', json.access_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 [Positivo | CT-04] Consultar perfil autenticado (/users/me)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 200 OK com Bearer Token', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Perfil retornado corresponde ao usuário autenticado', function () {",
+              "    pm.expect(json.email).to.eql(pm.environment.get('userEmail'));",
+              "    pm.expect(json.first_name).to.eql('Ana');",
+              "    pm.expect(json.last_name).to.eql('Silva');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "me"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 [Negativo | CT-05] Autenticar com senha incorreta (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Rejeita acesso sem emitir access_token', function () {",
+              "    pm.expect(json).to.not.have.property('access_token');",
+              "    pm.expect(json).to.have.property('error').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"SenhaErrada@999\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 [Positivo | CT-06] Criar carrinho de compras (/carts)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Retorna identificador válido do carrinho criado', function () {",
+              "    pm.expect(json).to.have.property('id').that.is.a('string').and.not.empty;",
+              "    pm.environment.set('cartId', json.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/carts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "carts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 [Positivo | CT-06] Adicionar produto ao carrinho e consultar itens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 200 OK ao adicionar item ao carrinho', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Retorna confirmação de inclusão no carrinho', function () {",
+              "    pm.expect(json).to.have.property('result').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"quantity\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/carts/{{cartId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "carts",
+            "{{cartId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 [Positivo | CT-06] Consultar carrinho e validar quantidade do produto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP é 200 OK ao consultar carrinho', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Carrinho contém o produto adicionado com quantidade 2', function () {",
+              "    pm.expect(json.id).to.eql(pm.environment.get('cartId'));",
+              "    pm.expect(json).to.have.property('cart_items').that.is.an('array').and.not.empty;",
+              "    const item = json.cart_items.find(i => i.product_id === pm.environment.get('productId'));",
+              "    pm.expect(item, 'Produto deve estar presente no carrinho').to.not.be.undefined;",
+              "    pm.expect(item.quantity).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/carts/{{cartId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "carts",
+            "{{cartId}}"
+          ]
+        }
+      }
+    }
+  ]
+}

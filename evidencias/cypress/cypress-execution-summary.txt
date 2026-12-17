@@ -1,0 +1,28 @@
+Toolshop UI — Cypress E2E Automation Suite
+Data da execução: 14/12/2026
+Comando: npm run cy:run
+Ambiente: Cypress 14.5.4 | Browser: Electron 130 (headless) | Node v24.21.0
+
+1) auth.cy.js (13s) — 2 passing, 0 failing
+   √ [Negativo | CT-05] Deve rejeitar login com credenciais inválidas (HTTP 401) e manter usuário em /auth/login (6006ms)
+   √ [Positivo | CT-04] Deve autenticar cliente cadastrado com credenciais válidas e redirecionar para /account (7035ms)
+   Screenshots:
+   - evidencias/cypress/screenshots/auth.cy.js/ct05-login-invalido-401.png
+   - evidencias/cypress/screenshots/auth.cy.js/ct04-login-valido-account.png
+
+2) cart.cy.js (18s) — 1 passing, 0 failing
+   √ [Positivo | CT-06] Deve adicionar produto ao carrinho, atualizar quantidade (1 -> 2), recalcular total e remover item
+   Screenshots:
+   - evidencias/cypress/screenshots/cart.cy.js/ct06-carrinho-atualizado-qty-2.png
+
+3) catalog-product.cy.js (12s) — 2 passing, 0 failing
+   √ [Positivo | CT-01] Deve exibir detalhes completos e habilitar compra para produto em estoque (6683ms)
+   √ [Negativo | CT-02] Deve bloquear adição ao carrinho para produto sem estoque (Out of stock) (5461ms)
+   Screenshots:
+   - evidencias/cypress/screenshots/catalog-product.cy.js/ct01-detalhe-produto-em-estoque.png
+   - evidencias/cypress/screenshots/catalog-product.cy.js/ct02-produto-out-of-stock-bloqueado.png
+
+RESUMO FINAL:
+- Specs: 3/3 passed
+- Tests: 5 executed | 5 passing | 0 failing | 0 pending | 0 skipped
+- Duration: 43s

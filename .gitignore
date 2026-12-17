@@ -1,0 +1,8 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Arquivos auxiliares fora da entrega principal
+entrega-amigo-postman/
+docs/CONTEUDO-FALTANTE-AMIGO-ETAPAS-2-A-5.md

@@ -1,0 +1,14 @@
+{
+  "name": "qa-practicesoftwaretesting",
+  "version": "1.0.0",
+  "description": "Avaliação técnica de QA, automação de API (Postman/Newman) e automação E2E (Cypress) para Practice Software Testing (Toolshop)",
+  "private": true,
+  "scripts": {
+    "test:api": "npx newman run postman/toolshop-api.postman_collection.json -e postman/toolshop-prod.postman_environment.json --reporters cli,json --reporter-json-export evidencias/postman/newman-report.json",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^14.0.0"
+  }
+}
