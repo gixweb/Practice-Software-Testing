@@ -1,7 +1,5 @@
 # Avaliação Técnica de QA — Practice Software Testing (Toolshop)
 
-**Repositório Oficial da Entrega:** https://github.com/gixweb/Verificacao-e-Validacao-de-Software-Ativ
-
 Repositório completo da avaliação de qualidade da plataforma de e-commerce **Practice Software Testing — Toolshop** (`https://practicesoftwaretesting.com/` e `https://api.practicesoftwaretesting.com/api/documentation`), cobrindo desde a análise do produto e revisão estática até a automação de API (Postman/Newman), automação E2E de interface (Cypress), gestão de defeitos, métricas e parecer final de **Quality Gate**.
 
 ---
